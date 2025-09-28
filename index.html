@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Mushroom</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: linear-gradient(90deg, #4fd1c5, #2563eb);
+      color: white;
+      overflow: hidden;
+    }
+    .hidden { display: none; }
+    .screen { text-align: center; }
+
+    h1 {
+      font-size: 2.5rem;
+      text-shadow: 1px 1px 2px #00000033;
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      width: 300px;
+      height: 20px;
+      border-radius: 10px;
+      background: white;
+      margin: 20px auto;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #60a5fa, #2563eb);
+      border-radius: 10px;
+      transition: width 0.3s;
+    }
+    .mushroom {
+      position: absolute;
+      top: -5px;
+      left: 0;
+      transition: left 0.3s;
+      width: 30px;
+    }
+
+    /* Button */
+    button {
+      background: linear-gradient(90deg, #a7f3d0, #60a5fa);
+      border: none;
+      padding: 15px 30px;
+      border-radius: 30px;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: #1e3a8a;
+      box-shadow: 0px 4px 6px rgba(0,0,0,0.2);
+      transition: transform 0.2s ease;
+    }
+    button:hover { transform: scale(1.05); }
+
+    /* Keypad */
+    .keypad-container {
+      background: rgba(255,255,255,0.2);
+      padding: 20px;
+      border-radius: 20px;
+      display: inline-block;
+    }
+    .keypad-input {
+      width: 200px;
+      height: 40px;
+      font-size: 1.5rem;
+      text-align: center;
+      margin-bottom: 15px;
+      border: 2px solid white;
+      border-radius: 10px;
+      background: transparent;
+      color: white;
+      letter-spacing: 5px;
+    }
+    .keypad {
+      text-align: center;
+      display: grid;
+      grid-template-columns: repeat(3, 60px);
+      gap: 15px;
+      justify-content: center;
+    }
+    .key {
+      width: 60px;
+      height: 50px;
+      border-radius: 10px;
+      border: 2px solid #1e3a8a;
+      background: transparent;
+      color: #1e3a8a;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .key:hover { background: rgba(255,255,255,0.3); }
+
+    @keyframes pandaBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    .panda {
+      display: block;
+      margin: 0 auto -10px auto;
+      width: 80px;
+      animation: pandaBounce 2s ease-in-out infinite;
+    }
+
+    /* Animations */
+    .success { border-color: #4ade80; box-shadow: 0 0 15px #4ade80; animation: bounce 0.5s; }
+    @keyframes bounce {
+      0% { transform: scale(1); }
+      30% { transform: scale(1.1); }
+      50% { transform: scale(0.95); }
+      70% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    .shake { animation: shake 0.3s; border-color: #ff4d4d; box-shadow: 0 0 10px #ff4d4d; }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      50% { transform: translateX(5px); }
+      75% { transform: translateX(-5px); }
+    }
+
+    /* Final Screen (Boxes) */
+    .container {
+      display: flex;
+      gap: 20px;
+    }
+    .box {
+      width: 300px;
+      height: 300px;
+      background: rgb(194, 218, 255);
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.7);
+      position: relative;
+    }
+    .box img {
+      width: 160px;
+      height: 150px;
+      cursor: pointer;
+    }
+
+    /* Floating Hearts */
+    .heart {
+      position: absolute;
+      bottom: -20px;
+      font-size: 24px;
+      color: red;
+      animation: floatUp 5s linear infinite;
+      opacity: 0.8;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 1; }
+      100% { transform: translateY(-120vh) scale(1.5); opacity: 0; }
+    }
+
+    /* Popup Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.7);
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    .modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 400px;
+      text-align: center;
+      position: relative;
+    }
+    .modal-content img,
+    .modal-content video {
+      max-width: 100%;
+      border-radius: 8px;
+    }
+    .close {
+      cursor: pointer;
+      color: red;
+      font-weight: bold;
+      position: absolute;
+      right: 10px;
+      top: 5px;
+      font-size: 24px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Screen 1 -->
+  <div class="screen" id="screen1"><h1>Hi, Baby</h1></div>
+
+  <!-- Screen 2 -->
+  <div class="screen hidden" id="screen2">
+    <h1>Loading....</h1>
+    <div class="progress-bar">
+      <div class="progress-fill" id="fill"></div>
+      <img src="j.png" alt="mushroom" class="mushroom" id="mushroom">
+    </div>
+  </div>
+
+  <!-- Screen 3 -->
+  <div class="screen hidden" id="screen3">
+    <h1>My Baby</h1>
+    <button id="enterBtn">Enter the Special code</button>
+  </div>
+
+  <!-- Screen 4 (Keypad) -->
+  <div class="screen hidden" id="screen4">
+    <div class="keypad-container">
+      <img src="d.png" class="panda" alt="panda">
+      <input type="password" id="passwordInput" class="keypad-input" readonly>
+      <div class="keypad">
+        <button class="key">1</button><button class="key">2</button><button class="key">3</button>
+        <button class="key">4</button><button class="key">5</button><button class="key">6</button>
+        <button class="key">7</button><button class="key">8</button><button class="key">9</button>
+        <button class="key">#</button><button class="key">0</button><button class="key">X</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screen 5 (Boxes with gifts) -->
+  <div class="screen hidden" id="screen5">
+    <div class="container">
+      <div class="box">
+        <img src="l.png" alt="Letter" onclick="showLetter('letter.png')">
+      </div>
+      <div class="box">
+        <img src="cp.png" alt="Cassette" onclick="showLetter('blue.mp4')">
+      </div>
+      <div class="box">
+        <img src="gift.png" alt="Gift" onclick="showLetter('flower.mp4')">
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="myModal" class="modal" onclick="closeModal(event)">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal(event)">&times;</span>
+      <div id="letterContainer"></div>
+    </div>
+  </div>
+
+<script>
+  // Step 1: Screen 1 → Screen 2
+  setTimeout(() => {
+    document.getElementById("screen1").classList.add("hidden");
+    document.getElementById("screen2").classList.remove("hidden");
+
+    let progress = 0;
+    let fill = document.getElementById("fill");
+    let mushroom = document.getElementById("mushroom");
+    let interval = setInterval(() => {
+      progress += 2;
+      fill.style.width = progress + "%";
+      mushroom.style.left = `calc(${progress}% - 20px)`;
+      if (progress >= 100) {
+        clearInterval(interval);
+        setTimeout(() => {
+          document.getElementById("screen2").classList.add("hidden");
+          document.getElementById("screen3").classList.remove("hidden");
+        }, 500);
+      }
+    }, 100);
+  }, 2000);
+
+  // Step 2: Button → Screen 4
+  document.getElementById("enterBtn").addEventListener("click", () => {
+    document.getElementById("screen3").classList.add("hidden");
+    document.getElementById("screen4").classList.remove("hidden");
+  });
+
+  // Step 3: Keypad logic
+  const passwordInput = document.getElementById("passwordInput");
+  const keys = document.querySelectorAll(".key");
+  const secretcode = "081525";
+
+  keys.forEach(key => {
+    key.addEventListener("click", () => {
+      if (key.textContent === "X") {
+        passwordInput.value = passwordInput.value.slice(0, -1);
+      } else if (key.textContent !== "#") {
+        passwordInput.value += key.textContent;
+      }
+
+      if (passwordInput.value.length === secretcode.length) {
+        if (passwordInput.value === secretcode) {
+          passwordInput.classList.add("success");
+          setTimeout(() => {
+            passwordInput.classList.remove("success");
+            document.getElementById("screen4").classList.add("hidden");
+            document.getElementById("screen5").classList.remove("hidden");
+          }, 800);
+        } else {
+          passwordInput.value = "";
+          passwordInput.classList.add("shake");
+          setTimeout(() => { passwordInput.classList.remove("shake"); }, 500);
+        }
+      }
+    });
+  });
+
+  // Floating hearts
+  function createHeart() {
+    const heart = document.createElement("div");
+    heart.classList.add("heart");
+    heart.innerHTML = "❤️";
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.animationDuration = (3 + Math.random() * 2) + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 5000);
+  }
+  setInterval(createHeart, 700);
+
+  // Modal logic
+  function showLetter(fileSrc) {
+    const container = document.getElementById("letterContainer");
+    container.innerHTML = "";
+    if (fileSrc.endsWith(".mp4")) {
+      const video = document.createElement("video");
+      video.src = fileSrc;
+      video.controls = true;
+      video.autoplay = true;
+      container.appendChild(video);
+    } else {
+      const img = document.createElement("img");
+      img.src = fileSrc;
+      container.appendChild(img);
+    }
+    document.getElementById("myModal").style.display = "flex";
+  }
+
+  function closeModal(event) {
+    if (event.target.classList.contains("modal") || event.target.classList.contains("close")) {
+      document.getElementById("myModal").style.display = "none";
+    }
+  }
+</script>
+</body>
+</html>
